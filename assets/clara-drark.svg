@@ -1,1 +1,45 @@
-
+Make banner
+ · PY
+import base64, mimetypes, os
+ 
+NAMA = "Aditya"
+FOTO = "foto.jpg"  # foto kotak, satu folder sama script ini
+ 
+if os.path.exists(FOTO):
+    data = base64.b64encode(open(FOTO, "rb").read()).decode()
+    foto = f'<image href="data:{mimetypes.guess_type(FOTO)[0]};base64,{data}" x="660" y="100" width="200" height="200" preserveAspectRatio="xMidYMid slice" clip-path="url(#h)"/>'
+else:
+    foto = f'<text x="760" y="232" font-size="96" font-weight="700" text-anchor="middle" fill="#d6bcfa">{NAMA[0]}</text>'
+ 
+K, S, W = "#f687b3", "#9ae6b4", "#e9e3ff"  # warna kata kunci, teks, biasa
+lines = [
+    [(K, "@php")],
+    [(W, "  $nama   = "), (S, f"'{NAMA}'"), (W, ";")],
+    [(W, "  $role   = "), (S, "'Full-Stack Web Developer'"), (W, ";")],
+    [(W, "  $kampus = "), (S, "'Universitas IPWIJA'"), (W, ";")],
+    [(W, "  $stack  = ["), (S, "'Laravel', 'Blade', 'Tailwind'"), (W, "];")],
+    [(K, "@endphp")],
+]
+code = ""
+for i, parts in enumerate(lines):
+    y = 108 + i * 34
+    spans = "".join(f'<tspan fill="{c}">{t}</tspan>' for c, t in parts)
+    code += f'''<clipPath id="l{i}"><rect x="70" y="{y-22}" height="32" width="0"><animate attributeName="width" begin="{i*0.7}s" dur="0.7s" from="0" to="540" fill="freeze"/></rect></clipPath>
+<text x="44" y="{y}" class="m" fill="#6b5b95">{i+1}</text><text x="76" y="{y}" class="m" clip-path="url(#l{i})" xml:space="preserve">{spans}</text>'''
+ 
+hexa = "760,82 863,141 863,259 760,318 657,259 657,141"
+svg = f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 360" width="900" height="360">
+<style>text{{font-family:Segoe UI,Arial,sans-serif}}.m{{font:18px Consolas,monospace}}</style>
+<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#b794f6"/><stop offset="1" stop-color="#f687b3"/></linearGradient></defs>
+<clipPath id="h"><polygon points="{hexa}"/></clipPath>
+<rect width="900" height="360" rx="16" fill="#150f24"/>
+<path d="M0 44H900" stroke="#3b2b63"/>
+<circle cx="24" cy="22" r="6" fill="#ff5f57"/><circle cx="46" cy="22" r="6" fill="#febc2e"/><circle cx="68" cy="22" r="6" fill="#28c840"/>
+<text x="96" y="27" font-size="13" fill="#a99cd0">profil.blade.php</text>
+{code}
+<rect x="76" y="308" width="10" height="20" fill="#b794f6"><animate attributeName="opacity" values="1;0" calcMode="discrete" dur="1s" repeatCount="indefinite"/></rect>
+<polygon points="{hexa}" fill="#2a1d47"/>
+{foto}
+<polygon points="{hexa}" fill="none" stroke="url(#g)" stroke-width="5" stroke-dasharray="140 24"><animate attributeName="stroke-dashoffset" from="0" to="-656" dur="8s" repeatCount="indefinite"/></polygon>
+</svg>'''
+open("banner.svg", "w", encoding="utf-8").write(svg)
